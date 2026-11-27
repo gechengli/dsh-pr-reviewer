@@ -1,0 +1,27 @@
+{
+  "name": "dsh-pr-reviewer",
+  "version": "0.1.0",
+  "description": "让 dsh 自动做 PR 第一轮代码审查",
+  "keywords": [
+    "dsh-plugin",
+    "github",
+    "code-review"
+  ],
+  "bin": {
+    "dsh-pr-reviewer": "cli.cjs"
+  },
+  "engines": {
+    "node": ">=24.9.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./review.patch.yml"
+    }
+  },
+  "dependencies": {
+    "yaml": "2.8.2"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.cjs"
+  }
+}

@@ -1,0 +1,9 @@
+dimensions:
+  bugs: true
+  tests: true
+  errors: true
+  style: true
+ignore:
+  - "**/package-lock.json"
+  - "**/pnpm-lock.yaml"
+  - "**/generated/**"

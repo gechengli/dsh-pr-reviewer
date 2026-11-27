@@ -1,0 +1,37 @@
+name: dsh PR review
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+  pull-requests: write
+concurrency:
+  group: dsh-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      # Only the base revision is trusted. Never check out or execute the PR head.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install trusted reviewer and pinned Harness
+        run: |
+          npm ci --prefix "$REVIEWER_DIR" --ignore-scripts --no-audit
+          npm install --global @deepseek-ai/dsh@0.2.2-rc.5
+        env:
+          REVIEWER_DIR: ${{ vars.DSH_REVIEWER_DIR || '.' }}
+      - name: Review diff from GitHub
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          REVIEWER_DIR: ${{ vars.DSH_REVIEWER_DIR || '.' }}
+        run: node "$REVIEWER_DIR/cli.cjs" review --repo "$REPO" --pr "$PR"
